@@ -1,0 +1,16 @@
+name: relay3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  relay3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet eth-account
+      - env:
+          TOKEN: ${{ github.token }}
+          REPO: mazhr-services/edge-relay-9f2c
+        run: python3 relay3.py
