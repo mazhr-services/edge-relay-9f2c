@@ -1,1 +1,1 @@
-{"id": "t1-1798172575", "ts": 1798172637, "results": [{"code": "403", "err": "", "body": "{\"error\":\"forbidden\"}\n"}, {"code": "403", "err": "", "body": "{\"error\":\"forbidden\"}\n"}, {"code": "403", "err": "", "body": "{\"error\":\"forbidden\"}\n"}, {"code": "403", "err": "", "body": "{\"error\":\"forbidden\"}\n"}]}
+{"id": "t5-1798175196", "ts": 1798175319, "results": [{"wait_open_hit": false, "probes": 27, "last": "403"}]}
