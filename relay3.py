@@ -39,6 +39,7 @@ def curl_item(it):
     except Exception: body=""
     return {"code":r.stdout.strip(),"err":r.stderr[-300:],"body":body,"url":it.get("url")}
 
+LAST_PRESYNC={"body":None}
 def run_items(items):
     res=[]
     for it in items:
@@ -50,6 +51,7 @@ def run_items(items):
                 last=r["code"]
                 if r["code"] not in ("403","000","502","503","504"):
                     res.append({"wait_open_hit":True,"after_s":round(time.time()-t0,1),"probes":n,"code":r["code"],"body":r["body"][:400]})
+                    LAST_PRESYNC["body"]=r["body"]
                     hit=True; break
                 time.sleep(iv)
             if not hit:
@@ -62,8 +64,12 @@ def run_items(items):
                 s=it["siwe"]; host=s.get("host","api.swapuz.com")
                 acct=Account.from_key(s["key"]); addr=s.get("address") or acct.address
                 H=s.get("headers") or {}
-                r=curl_item({"method":"GET","url":"https://%s/api/ClientAuth/GetClientPresync?nc=%d"%(host,int(time.time()*1000)),"headers":H,"max_time":10})
-                res.append({"siwe_presync":r["code"],"body":r["body"][:400]})
+                if s.get("use_last_presync") and LAST_PRESYNC.get("body"):
+                    r={"code":"200","body":LAST_PRESYNC["body"]}
+                    res.append({"siwe_presync":"reused_waitopen","body":r["body"][:200]})
+                else:
+                    r=curl_item({"method":"GET","url":"https://%s/api/ClientAuth/GetClientPresync?nc=%d"%(host,int(time.time()*1000)),"headers":H,"max_time":10})
+                    res.append({"siwe_presync":r["code"],"body":r["body"][:400]})
                 if r["code"]!="200": continue
                 try:
                     j=json.loads(r["body"]); rr=j.get("result") or {}; om=rr.get("originalMessage"); rid=rr.get("requestID")
