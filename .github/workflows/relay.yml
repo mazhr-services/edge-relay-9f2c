@@ -9,4 +9,5 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - run: pip install --quiet eth-account
       - run: python3 relay.py
